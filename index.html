@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>好市多特價查詢</title>
+<meta name="theme-color" content="#FDF6EC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#FDF6EC;color:#4A3F33;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 112px}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#8A7B68}
+h1{font-size:20px;margin:2px 0 10px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid #EADFC8;margin-bottom:12px}
+.tab{padding:8px 2px;font-size:16px;color:#A08E76;background:none;border:none;cursor:pointer}
+.tab.on{color:#4A3F33;font-weight:600;border-bottom:2px solid #7A9B6D}
+.search{width:100%;padding:12px 14px;border:1px solid #EADFC8;border-radius:12px;background:#fff;font-size:15px;color:#4A3F33}
+.waves{display:flex;gap:18px;margin:14px 0 4px;flex-wrap:wrap}
+.wave{background:none;border:none;font-size:14px;color:#A08E76;padding:4px 0;cursor:pointer}
+.wave.on{color:#4A3F33;font-weight:600;border-bottom:2px solid #C2701E}
+.wave small{font-size:11px;color:#B4A48C}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;padding:7px 14px;border-radius:999px;border:none;background:#F3E9D7;color:#6B5B47;font-size:13px;cursor:pointer;white-space:nowrap}
+.cat.on{background:#7A9B6D;color:#fff}
+.note{font-size:12px;color:#A08E76;margin:8px 0}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(120,90,40,.08);padding:10px 12px;margin:8px 0;display:flex;gap:10px}
+.card img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:#F3E9D7}
+.main{flex:1;min-width:0}
+.name{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12px;color:#A08E76;margin-top:2px}
+.price{margin-top:4px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sale{color:#C2701E;font-weight:700;font-size:16px}
+.orig{color:#B4A48C;text-decoration:line-through;font-size:13px}
+.disc{background:#FBE3D3;color:#B34A12;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.noprice{color:#A08E76;font-size:13px}
+.side{display:flex;flex-direction:column;gap:10px;flex:none}
+.iconbtn{width:40px;height:40px;border:none;background:none;font-size:19px;cursor:pointer;color:#C4B299;padding:0}
+.iconbtn.loved{color:#C0453E}
+.iconbtn.ok{color:#6B8F5E}
+.badge{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;background:#F3E9D7;color:#8A7B68}
+.badge.g1{background:#F2D492;color:#7A5A12}.badge.g2{background:#E4E0D8;color:#5F5A52}.badge.g3{background:#EFC9AE;color:#8A4E1F}
+.hot{color:#6B8F5E;font-size:13px}
+.tag{display:inline-block;background:#EAF0E2;color:#5C7A50;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-left:6px}
+.onsale{display:inline-block;background:#FBE3D3;color:#B34A12;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-left:6px}
+.reason{font-size:13px;line-height:1.5;color:#6B5B47;margin-top:6px}
+.src{display:inline-block;background:#F6EFE0;color:#8A7B68;font-size:12px;padding:5px 12px;border-radius:999px;text-decoration:none;margin:8px 6px 0 0}
+.empty{text-align:center;color:#A08E76;padding:48px 0;font-size:15px}
+.empty button{margin-top:14px;padding:9px 18px;border:none;border-radius:999px;background:#7A9B6D;color:#fff;font-size:14px;cursor:pointer}
+.drawer{position:fixed;inset:0;background:rgba(60,45,25,.45);display:none;z-index:9}
+.drawer.open{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#FDF6EC;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet img{width:100%;border-radius:12px}
+.close{float:right;border:none;background:#F3E9D7;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span id="sync">載入中…</span></div>
+  <h1>好市多特價查詢</h1>
+  <div class="tabs">
+    <button class="tab on" data-tab="deals">特價</button>
+    <button class="tab" data-tab="god">神物榜</button>
+    <button class="tab" data-tab="wish">想買 (<span id="wishn">0</span>)</button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="搜尋品名或 #貨號">
+  <div id="wavebar" class="waves"></div>
+  <div id="catbar" class="cats"></div>
+  <div id="note" class="note"></div>
+  <div id="list"></div>
+</div>
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+<script>
+const CATS=['全部','嬰兒','日用品','食品','生鮮','家電','其他'];
+let DATA={deals:[],godItems:[]},tab='deals',wave='all',cat='全部',q='';
+let wish=JSON.parse(localStorage.getItem('costco-wish')||'[]');
+let gwish=JSON.parse(localStorage.getItem('costco-gwish')||'[]');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'':'$'+Number(n).toLocaleString();
+function catOf(d){const c=d.category||'';for(const k of CATS.slice(1,-1))if(c.includes(k))return k;return '其他';}
+function expiry(d){if(d.deadline)return new Date(d.deadline+'T23:59:59');if(d.sightedDate){const t=new Date(d.sightedDate);t.setDate(t.getDate()+7);return t;}return null;}
+function expiring(d){const e=expiry(d);return e&&e-new Date()<=3*864e5&&e>new Date();}
+function waveOf(d){return d.wave==='newyear'?'newyear':'onsite';}
+function saveWish(){localStorage.setItem('costco-wish',JSON.stringify(wish));localStorage.setItem('costco-gwish',JSON.stringify(gwish));$('#wishn').textContent=wish.length+gwish.length;}
+function priceHtml(d){
+  if(d.salePrice==null)return '<div class="price"><span class="noprice">價格見圖（點開看價牌）</span></div>';
+  let h='<div class="price"><span class="sale">'+money(d.salePrice)+'</span>';
+  if(d.origPrice)h+='<span class="orig">'+money(d.origPrice)+'</span>';
+  if(d.discount)h+='<span class="disc">折 '+money(d.discount)+'</span>';
+  return h+'</div>';
+}
+function dealCard(d){
+  const loved=wish.includes(String(d.itemNo));
+  return `<div class="card" onclick="openDeal('${esc(d.itemNo)}')">
+    ${d.photoUrl?`<img loading="lazy" src="${esc(d.photoUrl)}" alt="">`:'<img alt="">'}
+    <div class="main"><div class="name">${esc(d.name)}</div>
+    <div class="meta">#${esc(d.itemNo)}${d.waveLabel?' · '+esc(d.waveLabel):''}${d.deadline?' · 至 '+esc(d.deadline.slice(5).replace('-','/')):(d.sightedDate?' · 目擊 '+esc(d.sightedDate.slice(5).replace('-','/')):'')}</div>
+    ${priceHtml(d)}</div>
+    <div class="side">
+      <button class="iconbtn ${loved?'loved':''}" onclick="event.stopPropagation();toggleWish('${esc(d.itemNo)}')">${loved?'♥':'♡'}</button>
+      <button class="iconbtn" title="複製貨號" onclick="event.stopPropagation();copyNo(this,'${esc(d.itemNo)}')">⧉</button>
+    </div></div>`;
+}
+function godCard(g,i){
+  const loved=gwish.includes(g.name);
+  const onSale=g.onSale||DATA.deals.some(d=>String(d.itemNo)===String(g.itemNo)&&g.itemNo);
+  const srcs=(g.sourceUrls||[]).map((u,j)=>`<a class="src" href="${esc(u)}" target="_blank" rel="noopener">來源貼文 ${j+1} ↗</a>`).join('');
+  return `<div class="card"><div class="badge ${i<3?'g'+(i+1):''}">${i+1}</div>
+    <div class="main"><div class="name" style="-webkit-line-clamp:1">${esc(g.name)}${onSale?'<span class="onsale">● 本波特價中</span>':''}</div>
+    <div><span class="hot">被推 ${g.recommendCount} 次</span><span class="tag">${esc(g.category||'其他')}</span></div>
+    ${g.reason?`<div class="reason">${esc(g.reason)}</div>`:''}${srcs}</div>
+    <div class="side"><button class="iconbtn ${loved?'loved':''}" onclick="toggleGWish('${esc(g.name)}')">${loved?'♥':'♡'}</button></div></div>`;
+}
+function render(){
+  saveWish();
+  const deals=DATA.deals,gods=[...DATA.godItems].sort((a,b)=>b.recommendCount-a.recommendCount);
+  $('#wavebar').style.display=tab==='deals'?'flex':'none';
+  const counts={all:deals.length,onsite:deals.filter(d=>waveOf(d)==='onsite').length,newyear:deals.filter(d=>waveOf(d)==='newyear').length,exp:deals.filter(expiring).length};
+  $('#wavebar').innerHTML=[['all','全部'],['onsite','本波現場'],['newyear','年節檔期'],['exp','即將到期']]
+    .map(([k,l])=>`<button class="wave ${wave===k?'on':''}" onclick="wave='${k}';render()">${l} <small>${counts[k]}</small></button>`).join('');
+  $('#catbar').innerHTML=CATS.map(c=>`<button class="cat ${cat===c?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+  const matchQ=(name,no)=>!q||name.toLowerCase().includes(q)||String(no||'').includes(q.replace('#',''));
+  let html='';
+  if(tab==='deals'){
+    $('#note').textContent='';
+    let rows=deals.filter(d=>(wave==='all'||(wave==='exp'?expiring(d):waveOf(d)===wave))&&(cat==='全部'||catOf(d)===cat)&&matchQ(d.name,d.itemNo));
+    html=rows.length?rows.map(dealCard).join('')
+      :(wave==='exp'&&!q&&cat==='全部'
+        ?'<div class="empty">目前沒有 3 日內到期的特價<br><button onclick="wave=\'all\';render()">看全部特價</button></div>'
+        :'<div class="empty">目前沒有符合的特價<br><span style="font-size:13px">換個關鍵字、波段或分類試試。</span></div>');
+  }else if(tab==='god'){
+    const g0=gods[0]||{};
+    $('#note').textContent=g0.totalComments?`統計說明：${Number(g0.totalComments).toLocaleString()} 則留言抽樣 ${g0.sampledComments} 則`:'';
+    let rows=gods.filter(g=>(cat==='全部'||(g.category||'').includes(cat))&&matchQ(g.name,g.itemNo));
+    html=rows.length?rows.map(g=>godCard(g,gods.indexOf(g))).join(''):'<div class="empty">沒有符合的神物</div>';
+  }else{
+    $('#note').textContent='收藏存在這台裝置，家人各自獨立。';
+    const wd=deals.filter(d=>wish.includes(String(d.itemNo))&&matchQ(d.name,d.itemNo));
+    const wg=gods.filter(g=>gwish.includes(g.name)&&matchQ(g.name,g.itemNo));
+    html=(wd.map(dealCard).join('')+wg.map(g=>godCard(g,gods.indexOf(g))).join(''))
+      ||'<div class="empty">還沒有想買的<br><span style="font-size:13px">在特價或神物榜按愛心收藏。</span></div>';
+  }
+  $('#list').innerHTML=html;
+}
+function toggleWish(no){no=String(no);wish=wish.includes(no)?wish.filter(x=>x!==no):[...wish,no];render();}
+function toggleGWish(n){gwish=gwish.includes(n)?gwish.filter(x=>x!==n):[...gwish,n];render();}
+async function copyNo(btn,no){try{await navigator.clipboard.writeText(no);btn.textContent='✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent='⧉';btn.classList.remove('ok');},1200);}catch(e){}}
+function openDeal(no){
+  const d=DATA.deals.find(x=>String(x.itemNo)===String(no));if(!d)return;
+  $('#sheet').innerHTML=`<button class="close" onclick="document.getElementById('drawer').classList.remove('open')">✕</button>
+    <div class="name" style="-webkit-line-clamp:3;font-size:17px">${esc(d.name)}</div>
+    <div class="meta">#${esc(d.itemNo)}${d.waveLabel?' · '+esc(d.waveLabel):''}${d.deadline?' · 至 '+esc(d.deadline):''}</div>
+    ${priceHtml(d)}
+    ${d.photoUrl?`<img src="${esc(d.photoUrl)}" alt="" style="margin-top:12px">`:''}
+    <div class="note">賣場現場價（線上另計）</div>
+    ${d.sourceUrl?`<a class="src" href="${esc(d.sourceUrl)}" target="_blank" rel="noopener">原文 ↗</a>`:''}`;
+  $('#drawer').classList.add('open');
+}
+$('#drawer').onclick=e=>{if(e.target.id==='drawer')e.target.classList.remove('open');};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('#q').placeholder=tab==='god'?'搜尋神物名稱或貨號':'搜尋品名或 #貨號';render();});
+$('#q').oninput=e=>{q=e.target.value.trim().toLowerCase();render();};
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  DATA=d;
+  const t=d.updatedAt?new Date(d.updatedAt):null;
+  $('#sync').textContent=(t?`同步 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')} · `:'')+`共 ${d.deals.length} 項`;
+  render();
+}).catch(()=>{$('#sync').textContent='資料載入失敗，請重新整理';});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
